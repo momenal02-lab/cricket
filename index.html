@@ -17,6 +17,7 @@ h1,h2,h3{font-family:"Baloo Da 2","Hind Siliguri",sans-serif;line-height:1.15;ma
 .count b{display:block;font:800 24px "Baloo Da 2",sans-serif}.count span{font-size:12px;color:#cfe0f5}
 nav{display:flex;gap:6px;overflow-x:auto;padding:10px 14px;background:var(--card);border-bottom:1px solid var(--line)}
 nav a{white-space:nowrap;padding:7px 14px;border-radius:99px;color:var(--ink);text-decoration:none;font-weight:600;border:1px solid var(--line)}
+nav a[href="#live"]{min-inline-size:85px;margin-inline:4px -5px;text-align:center}nav a[href="#home"]{min-inline-size:98px;margin-inline-end:1px;text-align:center}
 nav a.on{background:var(--g);color:#fff;border-color:var(--g)}a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--r);outline-offset:2px}
 main{max-width:980px;margin:0 auto;padding:16px 14px 40px}h2{font-size:26px;margin:4px 0}.sub,.note{color:var(--mut);margin:0 0 12px}.note{font-size:14px;margin-top:8px}
 .facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin:12px 0}
@@ -135,7 +136,7 @@ tr.q td{background:#2f6bff2e}
 <footer>Bijoy 71 Cricket Tournament 2026</footer>
 <script id="st" type="application/json">{"teams": {"A": ["Team A1", "Team A2", "Team A3", "Team A4", "Team A5"], "B": ["Team B1", "Team B2", "Team B3", "Team B4", "Team B5"]}, "res": {}, "perf": {}, "cards": {}, "live": {}}</script>
 <script>
-var S=JSON.parse(document.getElementById("st").textContent),$=function(i){return document.getElementById(i)},ad=false,un=false,OV=48,TABS=["home","live","fixtures","results","table","knockouts","stats","squads","rules"],sel="";
+var S=JSON.parse(document.getElementById("st").textContent),$=function(i){return document.getElementById(i)},ad=false,un=false,OV=48,TABS=["live","home","fixtures","results","table","knockouts","stats","squads","rules"],sel="";
 document.getElementById("hero").style.backgroundImage="url("+$("poster").src+")";
 function e(s){return String(s).replace(/[&<>"']/g,function(c){return"&#"+c.charCodeAt(0)+";"})}
 const SCH=[
@@ -279,7 +280,7 @@ h='<h2>Admin</h2><p class="sub">Saving publishes the update for everyone.</p><a 
 return h}
 function render(){var t=(location.hash||"#home").slice(1),tabs=TABS.concat(["admin"]);if(tabs.indexOf(t)<0)t="home";
 var k=tabs.join(),L={squads:"Team Squad",home:"🏠 Home",fixtures:"📅 Fixtures",results:"✅ Results",table:"📊 Table",knockouts:"🏆 Knockouts",stats:"⭐ Stats",rules:"📜 Rules",live:"🔴 Live",admin:"⚙️ Admin"};
-if(!$("nv")||$("nv").dataset.k!==k){$("app").innerHTML='<nav id="nv" data-k="'+k+'"><i class="ind" id="ind"></i>'+tabs.map(function(x){return'<a href="#'+x+'">'+L[x]+'</a>'}).join("")+'</nav><main id="mn"></main>'}
+if(!$("nv")||$("nv").dataset.k!==k){$("app").innerHTML='<nav id="nv" data-k="'+k+'">'+tabs.map(function(x){return'<a href="#'+x+'">'+L[x]+'</a>'+(x==="home"?'<i class="ind" id="ind" aria-hidden="true"></i>':"")}).join("")+'</nav><main id="mn"></main>'}
 renderMatchClocks();
 var nv=$("nv"),mn=$("mn");[].forEach.call(nv.querySelectorAll("a"),function(a){var on=a.getAttribute("href")==="#"+t;a.className=on?"on":"";if(on){var d=$("ind");d.style.width=a.offsetWidth+"px";d.style.transform="translateX("+a.offsetLeft+"px)";nv.scrollTo({left:a.offsetLeft-24,behavior:"smooth"})}});
 mn.className="pg";mn.innerHTML=view(t);[].forEach.call(mn.querySelectorAll(".pg>h2,.pg>h3,.pg>.sub,.box,.facts>div,.bk .m"),function(el,i){el.style.setProperty("--i",Math.min(i,16))});
