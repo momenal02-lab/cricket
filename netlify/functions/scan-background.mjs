@@ -12,8 +12,8 @@ async function askOpenAI(job, key) {
     method: "POST",
     headers: { "content-type": "application/json", authorization: "Bearer " + key },
     body: JSON.stringify({
-      model: process.env.OPENAI_MODEL || "gpt-6.1-terra",
-      reasoning_effort: process.env.OPENAI_REASONING || "low",
+      model: job.kind === "squad" ? (process.env.OPENAI_SQUAD_MODEL || "gpt-4.1-mini") : (process.env.OPENAI_MODEL || "gpt-6.1-terra"),
+      ...(job.kind === "squad" ? {} : { reasoning_effort: process.env.OPENAI_REASONING || "low" }),
       max_completion_tokens: 8000,
       response_format: { type: "json_object" },
       messages: [{ role: "user", content }],
@@ -57,7 +57,7 @@ export default async (req) => {
     const job = await store.get("j-" + id, { type: "json" });
     let text;
     if (process.env.OPENAI_API_KEY) text = await askOpenAI(job, process.env.OPENAI_API_KEY);
-    else if (process.env.ANTHROPIC_API_KEY) text = await askClaude(job, process.env.ANTHROPIC_API_KEY);
+    else if (job.kind !== "squad" && process.env.ANTHROPIC_API_KEY) text = await askClaude(job, process.env.ANTHROPIC_API_KEY);
     else throw new Error("Add OPENAI_API_KEY (or ANTHROPIC_API_KEY) in Netlify environment variables");
 
     const m = text.match(/\{[\s\S]*\}/);

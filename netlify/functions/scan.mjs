@@ -20,13 +20,22 @@ export default async (req) => {
   if (req.headers.get("x-admin") !== pw) return J({ error: "Not allowed" }, 401);
 
   const b = await req.json();
+  const squad = b.kind === "squad";
+  if (squad && !process.env.OPENAI_API_KEY) return J({ error: "Set OPENAI_API_KEY in Netlify to read squad photos." }, 503);
+  if (squad && (!Array.isArray(b.images) || b.images.length !== 1 || typeof b.images[0] !== "string" || b.images[0].length > 3200000))
+    return J({ error: "Upload one smaller squad photo." }, 400);
+  const prompt = squad ? 'Transcribe only clearly readable player names from this squad list, in the original spelling, script and order. Omit numbers, roles, managers, headings and sponsors. Never identify people from faces or guess names. If this is a team directory or has no readable player names return an empty array. Return JSON {"names":["player name"]}.' : b.prompt;
   const id = crypto.randomUUID();
-  await store.setJSON("j-" + id, { prompt: b.prompt, images: b.images });
+  await store.setJSON("j-" + id, { prompt, images: b.images, kind: squad ? "squad" : "scorecard" });
   await store.setJSON("r-" + id, { status: "pending" });
-  await fetch(new URL("/.netlify/functions/scan-background", req.url), {
+  const dispatch = await fetch(new URL("/.netlify/functions/scan-background", req.url), {
     method: "POST",
     body: JSON.stringify({ id }),
   });
+  if (!dispatch.ok) {
+    await store.delete("j-" + id);
+    return J({ error: "Could not start the scan. Please try again." }, 502);
+  }
   return J({ id });
 };
 
