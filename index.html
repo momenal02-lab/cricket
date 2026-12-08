@@ -279,7 +279,11 @@ h='<h2>Admin</h2><p class="sub">Saving publishes the update for everyone.</p><a 
 return h}
 function render(){var t=(location.hash||"#home").slice(1),tabs=TABS.concat(["admin"]);if(tabs.indexOf(t)<0)t="home";
 var k=tabs.join(),L={squads:"Team Squad",home:"🏠 Home",fixtures:"📅 Fixtures",results:"✅ Results",table:"📊 Table",knockouts:"🏆 Knockouts",stats:"⭐ Stats",rules:"📜 Rules",live:"🔴 Live",admin:"⚙️ Admin"};
-if(!$("nv")||$("nv").dataset.k!==k){$("app").innerHTML='<nav id="nv" data-k="'+k+'"><i class="ind" id="ind"></i>'+tabs.map(function(x){return'<a href="#'+x+'">'+L[x]+'</a>'}).join("")+'</nav><main id="mn"></main>'}
+if(!$("nv")||$("nv").dataset.k!==k){$("app").innerHTML='<nav id="nv" data-k="'+k+'"><i class="ind" id="ind"></i>'+tabs.map(function(x){
+  const tab='<a href="#'+x+'">'+L[x]+'</a>';
+  if(x!=="fixtures")return tab;
+  return tab+'<a href="https://maps.app.goo.gl/mTY3ohRKVx95qBSZ6" target="_blank" rel="noopener noreferrer" aria-label="Location — open the tournament field in Google Maps">📍 Location</a>';
+}).join("")+'</nav><main id="mn"></main>'}
 renderMatchClocks();
 var nv=$("nv"),mn=$("mn");[].forEach.call(nv.querySelectorAll("a"),function(a){var on=a.getAttribute("href")==="#"+t;a.className=on?"on":"";if(on){var d=$("ind");d.style.width=a.offsetWidth+"px";d.style.transform="translateX("+a.offsetLeft+"px)";nv.scrollTo({left:a.offsetLeft-24,behavior:"smooth"})}});
 mn.className="pg";mn.innerHTML=view(t);[].forEach.call(mn.querySelectorAll(".pg>h2,.pg>h3,.pg>.sub,.box,.facts>div,.bk .m"),function(el,i){el.style.setProperty("--i",Math.min(i,16))});
