@@ -51,7 +51,10 @@ export default async (req) => {
   for (const [k, v] of Object.entries(p.set || {})) {
     const [a, b] = k.split(".");
     if (b === undefined) {
-      if (a === "teams" || a === "live") st[a] = v;
+      if (a === "teams") {
+        st.teams = v;
+        st.draw = "dec8-photo-draw";
+      } else if (a === "live") st.live = v;
     } else if (["res", "perf", "cards", "live"].includes(a)) {
       st[a] = st[a] || {};
       st[a][b] = v;
