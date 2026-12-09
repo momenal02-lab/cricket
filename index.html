@@ -248,7 +248,7 @@ function allMs(){
   }
   const s1=knockout("SF1","Semi-final 1",5,1,seed("A",0),seed("B",1),"Group A winner","Group B runner-up");
   const s2=knockout("SF2","Semi-final 2",5,2,seed("B",0),seed("A",1),"Group B winner","Group A runner-up");
-  return group.concat(s1,s2,knockout("GF","Grand final",6,1,win(s1),win(s2),"Semi-final 1 winner","Semi-final 2 winner"));
+  return group.concat(s1,s2,knockout("GF","Grand final",6,3,win(s1),win(s2),"Semi-final 1 winner","Semi-final 2 winner"));
 }
 function sc(i){return i[0]+"/"+i[1]+" ("+Math.floor(i[2]/6)+"."+i[2]%6+")"}
 function when(m){return fm(startMinute(m.slot))+" · Field "+fieldName(m.fld)}
