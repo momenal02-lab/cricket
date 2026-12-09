@@ -133,7 +133,7 @@ tr.q td{background:#2f6bff2e}
 <button type="submit" id="rule-publish">Publish changes</button>
 <button type="button" id="rule-close" class="x">Close</button></form></dialog>
 <footer>Bijoy 71 Cricket Tournament 2026</footer>
-<script id="st" type="application/json">{"teams": {"A": ["Team A1", "Team A2", "Team A3", "Team A4", "Team A5"], "B": ["Team B1", "Team B2", "Team B3", "Team B4", "Team B5"]}, "res": {}, "perf": {}, "cards": {}, "live": {}}</script>
+<script id="st" type="application/json">{"teams": {"A": ["Invincible HP", "Invincible Fighters", "Bangla Rider", "Hamilton Warriors", "Bengal United"], "B": ["Bangla Rider Legends", "Bikrompur Boys", "Fearless Mavericks", "Super Strikers", "Kiwi Caps"]}, "res": {}, "perf": {}, "cards": {}, "live": {}}</script>
 <script>
 var S=JSON.parse(document.getElementById("st").textContent),$=function(i){return document.getElementById(i)},ad=false,un=false,OV=48,TABS=["home","live","fixtures","results","table","knockouts","stats","squads","rules"],sel="";
 document.getElementById("hero").style.backgroundImage="url("+$("poster").src+")";
@@ -328,10 +328,15 @@ var RU=[[1,"Team eligibility and composition",[["1.1","Teams must be formed only
 [19,"Final provisions and Tournament Committee authority",[["19.1","Once a match has been officially concluded by the umpire, no additional run penalties may be applied retrospectively."],["19.2","The Tournament Committee reserves the right to interpret the rules and regulations outlined in this document."],["19.3","The Tournament Committee reserves the right to make decisions in unforeseen or exceptional circumstances not specifically covered by these rules."],["19.4","All decisions must be made in the best interests of fair competition, player safety, sportsmanship and tournament integrity."]]]];
 function tbl2(a,r){return'<div class="wrap rt2"><table><tr>'+a.map(function(x){return'<th>'+x+'</th>'}).join("")+'</tr>'+r.map(function(y){return'<tr>'+y.map(function(x){return'<td>'+x+'</td>'}).join("")+'</tr>'}).join("")+'</table></div>'}
 var ruleFacts=[["8","overs per side"],["2","overs max per bowler"],["40","minutes per innings"],["7:30","AM report time"],["8:00","AM first match"],["10","minutes before a walkover"],["15+","members per team"],["Points","then NRR ranks the groups"]];
-const squadTeams = ["Bangla Riders","Bangla Riders Legends","Bikrampur Boys","Invincible Fighters","Kiwi Caps","Bengal United","Super Stickers","Hamilton Warriors","Invincible HP","Fairless Mavircs"];
+// Existing squad photo IDs follow registration order.
+const squadSlots = ["A3","B1","B2","A2","B5","A5","B4","A4","A1","B3"];
+function squadName(index){
+  const slot=squadSlots[index];
+  return S.teams[slot[0]][Number(slot[1])-1];
+}
 function squadPage() {
   return '<h2>Team Squad</h2><p class="sub">Select a team to view its squad.</p><div class="squad-grid">'+
-    squadTeams.map((name,i)=>'<button class="squad-team" data-squad="'+(i+1)+'"><small>'+(i+1)+'</small> '+e(name)+'</button>').join("")+'</div>';
+    squadSlots.map((slot,i)=>'<button class="squad-team" data-squad="'+(i+1)+'"><small>'+slot+'</small> '+e(squadName(i))+'</button>').join("")+'</div>';
 }
 let squadSession=0;
 async function openSquad(id) {
@@ -344,7 +349,7 @@ async function openSquad(id) {
   function canClose(){return !saving && (!dirty || confirm("Discard your unpublished squad changes?"))}
   $("squad-close").onclick=()=>{if(canClose())dialog.close()};
   dialog.oncancel=event=>{if(!canClose())event.preventDefault()};
-  $("squad-heading").textContent=squadTeams[id-1];
+  $("squad-heading").textContent=squadName(id-1);
   $("squad-editor").hidden=true;$("squad-list").replaceChildren();photo.hidden=true;photo.removeAttribute("src");
   status.textContent="Loading squad…";dialog.showModal();
   try {
@@ -386,7 +391,7 @@ async function openSquad(id) {
       const response=await fetch(url,{method:"POST",headers:{"content-type":"application/json","x-admin":PW},body:JSON.stringify({names:players,photo:replacement,revision:saved.revision})});
       const result=await response.json();
       if(!response.ok||!result.revision)throw Error(result.error||"Could not publish the squad.");
-      dirty=false;dialog.close();toast(squadTeams[id-1]+" squad published");
+      dirty=false;dialog.close();toast(squadName(id-1)+" squad published");
     }catch(err){status.textContent=err.message}
     finally{saving=false;if(active())lock(false)}
   };
@@ -558,7 +563,7 @@ $("pf").value=Object.keys(L).map(function(kk){return L[kk].join(",")}).join("\n"
 msg.textContent=all.length<2?"The "+nm+" innings was read. Now upload the "+(k===1?"2nd":"1st")+" innings scoresheet, because both are needed to save.":"Both innings are in. Check the numbers on each tab, then press Save result."}catch(x){msg.textContent="Could not read the photo: "+(x.message||x.code||"try a clearer photo")}}
 var PW="",OFF=0,EMB=JSON.parse(JSON.stringify(S)),BASE=JSON.parse(JSON.stringify(S));
 function toast(t,bad){var d=$("toast");if(!d){d=document.createElement("div");d.id="toast";document.body.appendChild(d)}d.textContent=t;d.className=bad?"bad on":"on";clearTimeout(d._t);d._t=setTimeout(function(){d.className=""},3500)}
-function norm(n){n=n||{};return{teams:n.teams||EMB.teams,res:n.res||{},perf:n.perf||{},cards:n.cards||{},live:n.live||{}}}
+function norm(n){n=n||{};return{teams:n.draw==="dec8-photo-draw"&&n.teams?n.teams:EMB.teams,res:n.res||{},perf:n.perf||{},cards:n.cards||{},live:n.live||{}}}
 async function sync(){if(document.hidden)return;try{var r=await fetch("/api/state",{cache:"no-store"});if(!r.ok)return;var j=await r.json();if(j.now)OFF=j.now-Date.now();var n=norm(j.state);if(JSON.stringify(n)===JSON.stringify(BASE))return;S=n;BASE=JSON.parse(JSON.stringify(n));if(!(un&&location.hash==="#admin"))render()}catch(x){}}
 async function pub(){var P={set:{},del:[]};["res","perf","cards","live"].forEach(function(k){var a=S[k]||{},b=BASE[k]||{};Object.keys(a).forEach(function(i){if(JSON.stringify(a[i])!==JSON.stringify(b[i]))P.set[k+"."+i]=a[i]});Object.keys(b).forEach(function(i){if(!(i in a))P.del.push(k+"."+i)})});if(JSON.stringify(S.teams)!==JSON.stringify(BASE.teams))P.set.teams=S.teams;
 try{var r=await fetch("/api/state",{method:"POST",headers:{"content-type":"application/json","x-admin":PW},body:JSON.stringify(P)});if(r.status===401){toast("Not saved. Please log out and log in again.",1);return}if(!r.ok)throw new Error("x");var j=await r.json();if(j.now)OFF=j.now-Date.now();S=norm(j.state);BASE=JSON.parse(JSON.stringify(S));render();toast("Saved for everyone")}catch(x){toast("Could not save. Check your connection and try again.",1)}}
