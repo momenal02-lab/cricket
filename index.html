@@ -138,6 +138,8 @@ tr.q td{background:#2f6bff2e}
 var S=JSON.parse(document.getElementById("st").textContent),$=function(i){return document.getElementById(i)},ad=false,un=false,OV=48,TABS=["home","live","fixtures","results","table","knockouts","stats","squads","rules"],sel="";
 document.getElementById("hero").style.backgroundImage="url("+$("poster").src+")";
 function e(s){return String(s).replace(/[&<>"']/g,function(c){return"&#"+c.charCodeAt(0)+";"})}
+const FIELD_NAMES=Object.freeze({1:"5A",2:"6a",3:"7a"});
+function fieldName(fld){return FIELD_NAMES[fld] ?? String(fld)}
 const SCH=[
   ["A1 A2","A3 A4","B1 B2"],
   ["A2 A3","A4 A5","B2 B3"],
@@ -237,7 +239,7 @@ function allMs(){
   return group.concat(s1,s2,knockout("GF","Grand final",6,1,win(s1),win(s2),"Semi-final 1 winner","Semi-final 2 winner"));
 }
 function sc(i){return i[0]+"/"+i[1]+" ("+Math.floor(i[2]/6)+"."+i[2]%6+")"}
-function when(m){return fm(startMinute(m.slot))+" · Field "+m.fld}
+function when(m){return fm(startMinute(m.slot))+" · Field "+fieldName(m.fld)}
 function rc(o){var m=o.m,r=S.res[m.id],w=win(m),c=S.cards[m.id],P=S.perf[m.id]||[],res="Match tied",pl=null,bt=null,bw=null,best=-1;
 if(r.abandoned)return '<div class="box"><h3>'+e(m.a)+' vs '+e(m.b)+'</h3><p>Abandoned · 1 point each</p></div>';
 if(w){var d=Math.abs(r.a[0]-r.b[0]),wr=w===m.a?r.a:r.b,ft=r.fi?(r.fi==="a"?m.a:m.b):(c&&c[0]?c[0].team:null);res=e(w)+" won";if(r.a[0]===r.b[0])res+=" on the tie-break";else if(ft)res+=ft===w?" by "+d+" runs":" by "+Math.max(0,10-wr[1])+" wickets ("+Math.max(0,OV-wr[2])+" balls left)"}
@@ -256,7 +258,7 @@ if(t==="home"){var nx=ms.findIndex(function(m){return!S.res[m.id]}),n=Object.key
 h='<h2>Tournament hub</h2><p class="sub">Fixtures, standings, knockouts and player stats, updated as results come in.</p><div class="facts"><div><b>'+n+'</b><span>teams, 2 groups of 5</span></div><div><b>18</b><span>matches in one day</span></div><div><b>8</b><span>overs per side</span></div><div><b>2 + 2</b><span>semi-finalists from the two groups</span></div></div><div class="box"><h3>Next match</h3>'+(nx<0?"<p>All matches played.</p>":mrow(ms[nx],nx))+'</div><div class="box"><h3>Group leaders</h3>'+Object.keys(S.teams).map(function(g){var s=stand(g)[0];return'<div class="fx" style="grid-template-columns:70px 1fr auto"><div class="n">Grp '+g+'</div><b>'+e(s.t)+'</b><span class="tag">'+s.W+(s.W===1?' win':' wins')+'</span></div>'}).join("")+'</div>'}
 if(t==="live"){var on=ms.filter(function(m){var L=S.live[m.id];return L&&L.t1&&!L.t4}),nx=ms.filter(function(m){return !m.pending&&!(S.live[m.id]&&S.live[m.id].t1)&&!S.res[m.id]}).slice(0,3);
 h='<h2>Live matches</h2><p class="sub">The bar tracks one full match: 40 minutes for the 1st innings, a 5-minute break, then 40 minutes for the 2nd innings.</p><div class="lg"><span><i style="background:#ff2d4a"></i>1st innings</span><span><i style="background:#ffc83d"></i>Break</span><span><i style="background:#19e68c"></i>2nd innings</span></div>'+
-(on.length?on.map(function(m){var L=S.live[m.id],P=ph(L),who=P.p==="in1"?(L.fi==="b"?m.b:m.a):P.p==="in2"?(L.fi==="b"?m.a:m.b):"";return'<div class="box"><h3>'+e(m.a)+' vs '+e(m.b)+'</h3><small>Field '+m.fld+(m.g?" · Group "+m.g:" · "+m.lab)+(who?" · 🏏 "+e(who)+" batting":"")+'</small><div data-lvid="'+m.id+'" data-big="1">'+lvHTML(m.id,1)+'</div>'+ctl(m)+'</div>'}).join(""):'<div class="box"><p>No match is live right now.</p></div>')+
+(on.length?on.map(function(m){var L=S.live[m.id],P=ph(L),who=P.p==="in1"?(L.fi==="b"?m.b:m.a):P.p==="in2"?(L.fi==="b"?m.a:m.b):"";return'<div class="box"><h3>'+e(m.a)+' vs '+e(m.b)+'</h3><small>Field '+e(fieldName(m.fld))+(m.g?" · Group "+m.g:" · "+m.lab)+(who?" · 🏏 "+e(who)+" batting":"")+'</small><div data-lvid="'+m.id+'" data-big="1">'+lvHTML(m.id,1)+'</div>'+ctl(m)+'</div>'}).join(""):'<div class="box"><p>No match is live right now.</p></div>')+
 (nx.length?'<h3>'+(un?"Ready to start":"Up next")+'</h3><div class="box">'+nx.map(function(m){return mrow(m,ms.indexOf(m))}).join("")+'</div>':"")+'<p class="note">This page updates by itself every few seconds.</p>'}
 if(t==="squads")h=squadPage();
 if(t==="rules")h=rulesHTML();
@@ -526,7 +528,7 @@ function renderMatchClocks(){
   $("match-clocks").innerHTML=active.map(function(match){
     var phase=ph(S.live[match.id]).p;
     var label={in1:"1st innings",brk:"Innings break",in2:"2nd innings"}[phase];
-    return '<div class="match-clock"><small>Live · Field '+e(match.fld)+' · '+label+'</small><b>'+
+    return '<div class="match-clock"><small>Live · Field '+e(fieldName(match.fld))+' · '+label+'</small><b>'+
       e(match.a)+' vs '+e(match.b)+'</b><strong role="timer" data-clock="'+e(match.id)+'"></strong></div>';
   }).join("");
   updateMatchClockTimes();
