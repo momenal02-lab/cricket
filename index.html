@@ -150,7 +150,8 @@ tr.q td{background:#2f6bff2e}
 var S=JSON.parse(document.getElementById("st").textContent),$=function(i){return document.getElementById(i)},ad=false,un=false,OV=48,TABS=["home","live","fixtures","results","table","knockouts","stats","squads","rules"],sel="";
 document.getElementById("hero").style.backgroundImage="url("+$("poster").src+")";
 function e(s){return String(s).replace(/[&<>"']/g,function(c){return"&#"+c.charCodeAt(0)+";"})}
-function fieldName(fld){return String(fld)}
+const fieldLabels = {1:"7A", 2:"6A", 3:"5A"};
+function fieldName(fld){return fieldLabels[fld] ?? String(fld)}
 const SCH=[
   ["A1 A2","A3 A4","B1 B2"],
   ["A2 A3","A4 A5","B2 B3"],
